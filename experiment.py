@@ -1,7 +1,7 @@
 """Общие данные, конфигурации и протокол оценки."""
 import numpy as np
 import pandas as pd
-from sklearn.datasets import load_diabetes, load_digits
+from statsmodels.datasets import engel, star98
 from sklearn.ensemble import (
     GradientBoostingClassifier, GradientBoostingRegressor,
     RandomForestClassifier, RandomForestRegressor,
@@ -25,10 +25,13 @@ NAMES = ("KNN", "Логистическая и линейная регресси
 
 def dataset(classification):
     if classification:
-        X, y = load_digits(return_X_y=True)
-        keep = np.isin(y, [3, 5, 8])
-        return X[keep], y[keep]
-    return load_diabetes(return_X_y=True, scaled=False)
+        district = star98.load_pandas()
+        features = ["AVYRSEXP", "AVSALK", "PERSPENK", "PTRATIO", "PCTAF", "PCTCHRT", "PCTYRRND"]
+        X = district.exog[features].to_numpy()
+        y = (district.endog["NABOVE"] > district.endog["NBELOW"]).to_numpy(dtype=int)
+        return X, y
+    households = engel.load_pandas().data
+    return households[["income"]].to_numpy(), households["foodexp"].to_numpy()
 
 
 def split(classification):
